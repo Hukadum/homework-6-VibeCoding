@@ -31,6 +31,7 @@ function App() {
   const handleAdd = useCallback(async (title: string, author: string) => {
     const book = await createBook(title, author)
     setBooks((prev) => [...prev, book])
+    setError(null)
   }, [])
 
   const filteredBooks = useMemo(() => {
