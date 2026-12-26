@@ -47,10 +47,20 @@ describe('Books API (e2e)', () => {
     expect(listRes.body[0]).toEqual(createRes.body);
   });
 
-  it('POST /items rejects empty or whitespace-only fields with 400', async () => {
+  it('POST /items rejects empty or whitespace-only fields and keeps list unchanged', async () => {
     await request(app.getHttpServer())
       .post('/items')
       .send({ title: '', author: 'Автор' })
+      .expect(400);
+
+    await request(app.getHttpServer())
+      .post('/items')
+      .send({ title: 'Книга', author: '' })
+      .expect(400);
+
+    await request(app.getHttpServer())
+      .post('/items')
+      .send({ title: '   ', author: 'Автор' })
       .expect(400);
 
     await request(app.getHttpServer())
@@ -59,9 +69,9 @@ describe('Books API (e2e)', () => {
       .expect(400);
 
     await request(app.getHttpServer())
-      .post('/items')
-      .send({ title: '   ', author: '   ' })
-      .expect(400);
+      .get('/items')
+      .expect(200)
+      .expect([]);
   });
 
   it('POST /items rejects duplicate book with 400', async () => {
